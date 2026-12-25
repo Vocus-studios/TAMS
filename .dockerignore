@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+.claude
+.expo
+docs
+infra
+*.pdf

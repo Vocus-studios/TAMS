@@ -1,0 +1,18 @@
+{"schema_version":1,"diagram_type":"architecture","meta":{"title":"TAMS: one isolated stack per academy","locale":"en","output":"architecture.html","quality_profile":"showcase"},"layout":{"mode":"auto"},
+"components":[
+{"id":"app","type":"frontend","label":"TAMS app","sublabel":"iOS, Android and web; four portals"},
+{"id":"gateway","type":"security","label":"Gateway","sublabel":"Routes by academy host name"},
+{"id":"apia","type":"backend","label":"Titan API","sublabel":"NestJS, own JWT keys"},
+{"id":"dba","type":"database","label":"Titan database","sublabel":"PostgreSQL, no published port"},
+{"id":"apib","type":"backend","label":"Rival API","sublabel":"NestJS, own JWT keys"},
+{"id":"dbb","type":"database","label":"Rival database","sublabel":"PostgreSQL, no published port"},
+{"id":"mail","type":"external","label":"Mail server","sublabel":"Invites and password resets"}],
+"boundaries":[{"kind":"security-group","label":"Titan stack","wraps":["apia","dba"]},{"kind":"security-group","label":"Rival stack","wraps":["apib","dbb"]}],
+"connections":[
+{"id":"c1","from":"app","to":"gateway","label":"HTTPS + JWT","variant":"emphasis"},
+{"id":"c2","from":"gateway","to":"apia","label":"titan.*","variant":"emphasis"},
+{"id":"c3","from":"gateway","to":"apib","label":"rival.*"},
+{"id":"c4","from":"apia","to":"dba","label":"Private network","variant":"emphasis"},
+{"id":"c5","from":"apib","to":"dbb","label":"Private network"},
+{"id":"c6","from":"apia","to":"mail","label":"Single-use link","variant":"dashed"}],
+"cards":[{"dot":"rose","title":"What isolation means here","items":["The two APIs share no network, database, volume or key.","A Titan token is refused at Rival: different keys, different issuer."]}]}

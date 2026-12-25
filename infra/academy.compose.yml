@@ -1,0 +1,50 @@
+# One copy of this stack runs per academy (project name tams-<slug>).
+# Nothing here is shared with another academy: not a network, volume, database or key.
+services:
+  api:
+    image: tams-api:local
+    env_file: ${TENANT_DIR}/api.env
+    networks:
+      edge: { aliases: ["tams-${SLUG}-api"] }
+      data: {}
+    depends_on: { db: { condition: service_healthy } }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    pids_limit: 200
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    env_file: ${TENANT_DIR}/db.env
+    networks: [data]
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db-init.sh:/docker-entrypoint-initdb.d/init.sh:ro,z
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d tams"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Development only: catches outgoing email so invite and reset links can be read.
+  mail:
+    image: axllent/mailpit:v1.27
+    profiles: [dev]
+    networks: [edge]
+    ports: ["127.0.0.1::8025"]
+    mem_limit: 64m
+
+networks:
+  edge: { name: "tams_${SLUG}_edge" }
+  data: { name: "tams_${SLUG}_data", internal: true }
+
+volumes:
+  db: { name: "tams_${SLUG}_db" }

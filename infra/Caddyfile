@@ -1,0 +1,20 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	# titan.tams.localhost, titan.192.168.1.20.nip.io and titan.example.com all reach academy "titan".
+	@academy header_regexp slug Host ^([a-z0-9-]{2,30})\.
+	handle @academy {
+		reverse_proxy tams-{re.slug.1}-api:3000
+	}
+	handle {
+		respond `{"message":"No academy at this address."}` 404
+	}
+	handle_errors {
+		header Content-Type application/json
+		header Access-Control-Allow-Origin *
+		respond `{"message":"No academy answers at this address."}` 502
+	}
+}

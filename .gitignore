@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.expo/
+.archify/
+infra/tenants/
+.env
+*.log
+coverage/
+test-results/
+qa/semi-automated/reports/
+qa/ux/shots/

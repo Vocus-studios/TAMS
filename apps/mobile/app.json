@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "TAMS",
+    "slug": "tams",
+    "scheme": "tams",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
+    "ios": {
+      "bundleIdentifier": "app.tams.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.tams.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-localization",
+      "expo-notifications"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
